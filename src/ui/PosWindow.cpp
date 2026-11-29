@@ -537,7 +537,6 @@ QWidget *PosWindow::createManagerPage()
     QGridLayout *cards = new QGridLayout();
     cards->setHorizontalSpacing(16);
     cards->setVerticalSpacing(16);
-
     const auto makeCard = [page](const QString &name, const QString &description,
                                  const QString &color, const QString &hover) {
         QPushButton *card = new QPushButton(page);
@@ -545,36 +544,23 @@ QWidget *PosWindow::createManagerPage()
         card->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
         card->setText(QString("%1\n%2").arg(name, description));
         card->setStyleSheet(QString(
-            "QPushButton { "
-            "  text-align: left; "
-            "  white-space: pre-wrap; "
-            "  background: %1; "
-            "  color: white; "
-            "  border: 1px solid #426b58; "
-            "  border-radius: 16px; "
-            "  padding: 30px 24px; "
-            "  font-size: 18px; "
-            "  font-weight: 600; "
-            "} "
-            "QPushButton:hover { background: %2; }")
-            .arg(color, hover));
+            "QPushButton { text-align: left; white-space: pre-wrap; background: %1; color: white; border: 1px solid #426b58; border-radius: 16px; padding: 24px; font-size: 19px; font-weight: 700; }"
+            "QPushButton:hover { background: %2; }").arg(color, hover));
         return card;
     };
 
-    QPushButton *products = makeCard("Products", "Manage products", "#183f37", "#225447");
-    QPushButton *inventory = makeCard("Inventory", "Manage stock", "#28516d", "#356783");
-    QPushButton *categories = makeCard("Categories", "Barcode management", "#79552f", "#90683b");
-    QPushButton *reports = makeCard("Reports", "Sales analytics", "#59436f", "#6d5486");
-    QPushButton *seasons = makeCard("Seasons", "Discount periods", "#5a4d7a", "#6f6195");
-    QPushButton *orders = makeCard("Orders", "Open and edit orders", "#3f4f6d", "#52658a");
-
+    QPushButton *products = makeCard("⬡  Products", "Manage products", "#183f37", "#225447");
+    QPushButton *inventory = makeCard("▤  Inventory", "Manage stock", "#28516d", "#356783");
+    QPushButton *categories = makeCard("▥  Categories", "Barcode management", "#79552f", "#90683b");
+    QPushButton *reports = makeCard("▰  Reports", "Sales analytics", "#59436f", "#6d5486");
+    QPushButton *seasons = makeCard("❄  Seasons", "Discount periods", "#5a4d7a", "#6f6195");
+    QPushButton *orders = makeCard("▦  Orders", "Open and edit orders", "#3f4f6d", "#52658a");
     cards->addWidget(products, 0, 0);
     cards->addWidget(inventory, 0, 1);
     cards->addWidget(categories, 1, 0);
     cards->addWidget(reports, 1, 1);
     cards->addWidget(seasons, 2, 0);
     cards->addWidget(orders, 2, 1);
-
     cards->setColumnStretch(0, 1);
     cards->setColumnStretch(1, 1);
     cards->setRowStretch(0, 1);
@@ -606,40 +592,33 @@ QWidget *PosWindow::createManagerPage()
         stopCameraInternal();
         stack_->setCurrentIndex(0);
     });
-
     connect(openCashier, &QPushButton::clicked, this, [this]() {
         role_ = Role::Cashier;
         roleLabel_->setText("Cashier");
         stack_->setCurrentIndex(1);
         setStatus("Cashier mode.");
     });
-
     connect(products, &QPushButton::clicked, this, [this]() {
         ProductsDialog dlg(&catalog_, &categories_, this);
         dlg.exec();
     });
-
     connect(inventory, &QPushButton::clicked, this, [this]() {
         InventoryDialog dlg(&catalog_, this);
         dlg.exec();
     });
-
     connect(categories, &QPushButton::clicked, this, [this]() {
         ProductsDialog dlg(&catalog_, &categories_, this);
         dlg.exec();
     });
-
     connect(reports, &QPushButton::clicked, this, [this]() {
         ReportsDialog dlg(catalog_, orderPath_, detailPath_,
                           billPath_, billDetailPath_, &seasons_, this);
         dlg.exec();
     });
-
     connect(seasons, &QPushButton::clicked, this, [this]() {
         SeasonsDialog dlg(&seasons_, this);
         dlg.exec();
     });
-
     connect(orders, &QPushButton::clicked, this, [this]() {
         OrdersDialog dlg(orderPath_, this);
         if (dlg.exec() == QDialog::Accepted && !dlg.selectedOrderId().empty())
@@ -722,9 +701,7 @@ void PosWindow::addScannedBarcode(const QString &barcode)
     }
     stack_->setCurrentIndex(1);
     barcodeInput_->setText(barcode);
-
-    // Respect the quantity spinbox here too
-    addBarcode(barcode.toStdString(), quantityInput_->value());
+    addBarcode(barcode.toStdString(), 1.0);
 }
 
 bool PosWindow::addBarcode(const std::string &barcode, double quantity)
@@ -1116,14 +1093,9 @@ void PosWindow::openOrderForEditing(const std::string &orderId)
     if (!cart_.empty() &&
         (!editingExistingOrder_ || activeOrder_.orderId != orderId))
     {
-        QMessageBox msg(this);
-        msg.setIcon(QMessageBox::Question);
-        msg.setWindowTitle("Open Order");
-        msg.setText("Replace the current cart with this order?");
-        msg.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-        msg.setStyleSheet("QMessageBox { background-color: #0b1110; color: #ffffff; } QLabel { color: #ffffff; } QPushButton { background-color: #1b6b4d; color: #ffffff; padding: 4px 12px; }");
-
-        if (msg.exec() != QMessageBox::Yes)
+        if (QMessageBox::question(this, "Open Order",
+                "Replace the current cart with this order?")
+            != QMessageBox::Yes)
         {
             return;
         }
@@ -1302,15 +1274,10 @@ void PosWindow::generateBill()
                 msg.exec();
                 return;
             }
-            QMessageBox msg(this);
-            msg.setIcon(QMessageBox::Question);
-            msg.setWindowTitle("Manager Approval");
-            msg.setText("This is a paid order inside the 7-day edit window.\n"
-                        "Approve this edit?");
-            msg.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-            msg.setStyleSheet("QMessageBox { background-color: #0b1110; color: #ffffff; } QLabel { color: #ffffff; } QPushButton { background-color: #1b6b4d; color: #ffffff; padding: 4px 12px; }");
-
-            if (msg.exec() == QMessageBox::Yes)
+            if (QMessageBox::question(this, "Manager Approval",
+                    "This is a paid order inside the 7-day edit window.\n"
+                    "Approve this edit?")
+                == QMessageBox::Yes)
             {
                 managerApproved_ = true;
                 result = OrderService::editOrder(order, details, stamp,
