@@ -5,19 +5,21 @@
 
 #include "Bill.h"
 
-// Storage of bill lines. BillingService only depends on this interface, so the
-// tests can use an in-memory repository and the app uses a text file.
 class IBillRepository
 {
 public:
     virtual ~IBillRepository() = default;
+    virtual std::vector<Bill> loadAll() = 0;
+    virtual void saveAll(const std::vector<Bill>& bills) = 0;
+    virtual void append(const Bill& bill) = 0;
+};
 
-    // All lines currently stored, in file order. A missing file means "no
-    // bills yet", not an error.
+class IBillDetailRepository
+{
+public:
+    virtual ~IBillDetailRepository() = default;
     virtual std::vector<BillLine> loadAll() = 0;
-
-    // Appends the lines of one bill. All-or-nothing is not required: a bill is
-    // a receipt, so a partial write is reported as an error.
+    virtual void saveAll(const std::vector<BillLine>& lines) = 0;
     virtual void append(const std::vector<BillLine>& lines) = 0;
 };
 

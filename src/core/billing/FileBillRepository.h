@@ -2,25 +2,41 @@
 #define FILE_BILL_REPOSITORY_H
 
 #include <string>
+#include <vector>
 
 #include "IBillRepository.h"
 
-// Stores bill lines in a text file (Bill.txt). Only does file I/O; the format
-// itself is handled by BillRecordCodec.
 class FileBillRepository : public IBillRepository
 {
 private:
     std::string filePath_;
 
+protected:
+    virtual bool renameFile(const std::string& from, const std::string& to);
+    virtual bool removeFile(const std::string& path);
+
 public:
-    explicit FileBillRepository(const std::string& filePath);
+    explicit FileBillRepository(const std::string& filePath = "Bill.txt");
 
-    // Throws std::runtime_error (cannot read) or std::invalid_argument (bad
-    // record, message names the record number). A missing file returns an
-    // empty vector.
+    std::vector<Bill> loadAll() override;
+    void saveAll(const std::vector<Bill>& bills) override;
+    void append(const Bill& bill) override;
+};
+
+class FileBillDetailRepository : public IBillDetailRepository
+{
+private:
+    std::string filePath_;
+
+protected:
+    virtual bool renameFile(const std::string& from, const std::string& to);
+    virtual bool removeFile(const std::string& path);
+
+public:
+    explicit FileBillDetailRepository(const std::string& filePath = "BillDetail.txt");
+
     std::vector<BillLine> loadAll() override;
-
-    // Throws std::runtime_error if the file cannot be opened or written.
+    void saveAll(const std::vector<BillLine>& lines) override;
     void append(const std::vector<BillLine>& lines) override;
 };
 

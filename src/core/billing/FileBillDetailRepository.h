@@ -1,0 +1,6 @@
+#ifndef FILE_BILL_DETAIL_REPOSITORY_H
+#define FILE_BILL_DETAIL_REPOSITORY_H
+
+#include "FileBillRepository.h"
+
+#endif // FILE_BILL_DETAIL_REPOSITORY_H

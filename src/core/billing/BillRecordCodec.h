@@ -6,23 +6,22 @@
 
 #include "Bill.h"
 
-// Text form of one Bill.txt line. Kept separate from the repository so the
-// format can be tested without touching the disk.
-//
-//   billId orderId productId productBarcode quantity unitPrice taxPerUnit
-//   discountPerUnit lineTotal paymentStatus #
+// 14-field Bill.txt record codec
 class BillRecordCodec
 {
 public:
-    // Parses ONE record. A trailing '#' is optional, so the output of format()
-    // can be parsed directly. Throws std::invalid_argument.
-    static BillLine parse(const std::string& record);
+    static std::string sanitizeCustomerName(const std::string& rawName);
+    static std::string format(const Bill& bill);
+    static Bill parse(const std::string& record);
+    static std::vector<std::string> splitRecords(const std::string& content);
+};
 
-    // Always ends with '#'.
+// 5-field BillDetail.txt record codec
+class BillDetailRecordCodec
+{
+public:
     static std::string format(const BillLine& line);
-
-    // Splits a whole file into records (text before each '#'). Throws if the
-    // last record has no '#' marker.
+    static BillLine parse(const std::string& record);
     static std::vector<std::string> splitRecords(const std::string& content);
 };
 

@@ -1,5 +1,6 @@
 #include "test_framework.h"
 
+#include "catalog/BarcodeAllocator.h"
 #include "catalog/FileProductRepository.h"
 #include "catalog/NumberFormat.h"
 #include "catalog/Product.h"
@@ -70,7 +71,7 @@ protected:
 
 Product makeCountProduct()
 {
-    return Product(1, "428647", "MILK1L", "Milk 1 Litre",
+    return Product(1, "428647", "42", "MILK1L", "Milk 1 Litre",
                    MeasurementUnit::Count, 280, 14, 10, 50,
                    "barcodes/428647.png");
 }
@@ -180,52 +181,52 @@ TEST_CASE(product_rejects_invalid_fields)
 {
     const MeasurementUnit count = MeasurementUnit::Count;
 
-    CHECK_THROWS_AS(Product(0, "428647", "A", "Name", count, 1, 0, 0, 1, "a.png"),
+    CHECK_THROWS_AS(Product(0, "428647", "42", "A", "Name", count, 1, 0, 0, 1, "a.png"),
                     std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "012345", "A", "Name", count, 1, 0, 0, 1, "a.png"),
+    CHECK_THROWS_AS(Product(1, "012345", "01", "A", "Name", count, 1, 0, 0, 1, "a.png"),
                     std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "12345", "A", "Name", count, 1, 0, 0, 1, "a.png"),
+    CHECK_THROWS_AS(Product(1, "12345", "12", "A", "Name", count, 1, 0, 0, 1, "a.png"),
                     std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "1234567", "A", "Name", count, 1, 0, 0, 1, "a.png"),
+    CHECK_THROWS_AS(Product(1, "1234567", "12", "A", "Name", count, 1, 0, 0, 1, "a.png"),
                     std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "12345a", "A", "Name", count, 1, 0, 0, 1, "a.png"),
-                    std::invalid_argument);
-
-    CHECK_THROWS_AS(Product(1, "428647", "ABCDEFGHI", "Name", count, 1, 0, 0, 1, "a.png"),
-                    std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "428647", "", "Name", count, 1, 0, 0, 1, "a.png"),
-                    std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "428647", "A B", "Name", count, 1, 0, 0, 1, "a.png"),
+    CHECK_THROWS_AS(Product(1, "12345a", "12", "A", "Name", count, 1, 0, 0, 1, "a.png"),
                     std::invalid_argument);
 
-    CHECK_THROWS_AS(Product(1, "428647", "A", "", count, 1, 0, 0, 1, "a.png"),
+    CHECK_THROWS_AS(Product(1, "428647", "42", "ABCDEFGHI", "Name", count, 1, 0, 0, 1, "a.png"),
                     std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "428647", "A", "Milk_1L", count, 1, 0, 0, 1, "a.png"),
+    CHECK_THROWS_AS(Product(1, "428647", "42", "", "Name", count, 1, 0, 0, 1, "a.png"),
                     std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "428647", "A", "Milk#1", count, 1, 0, 0, 1, "a.png"),
-                    std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "428647", "A", " Milk", count, 1, 0, 0, 1, "a.png"),
-                    std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "428647", "A", "Milk  1L", count, 1, 0, 0, 1, "a.png"),
-                    std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "428647", "A", "Milk\n1L", count, 1, 0, 0, 1, "a.png"),
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A B", "Name", count, 1, 0, 0, 1, "a.png"),
                     std::invalid_argument);
 
-    CHECK_THROWS_AS(Product(1, "428647", "A", "Name", count, -1, 0, 0, 1, "a.png"),
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A", "", count, 1, 0, 0, 1, "a.png"),
                     std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "428647", "A", "Name", count, 1, -1, 0, 1, "a.png"),
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A", "Milk_1L", count, 1, 0, 0, 1, "a.png"),
                     std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "428647", "A", "Name", count, 1, 0, 5, 1, "a.png"),
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A", "Milk#1", count, 1, 0, 0, 1, "a.png"),
+                    std::invalid_argument);
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A", " Milk", count, 1, 0, 0, 1, "a.png"),
+                    std::invalid_argument);
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A", "Milk  1L", count, 1, 0, 0, 1, "a.png"),
+                    std::invalid_argument);
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A", "Milk\n1L", count, 1, 0, 0, 1, "a.png"),
+                    std::invalid_argument);
+
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A", "Name", count, -1, 0, 0, 1, "a.png"),
+                    std::invalid_argument);
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A", "Name", count, 1, -1, 0, 1, "a.png"),
+                    std::invalid_argument);
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A", "Name", count, 1, 0, 5, 1, "a.png"),
                     std::invalid_argument);
     CHECK_THROWS_AS(
-        Product(1, "428647", "A", "Name", count,
+        Product(1, "428647", "42", "A", "Name", count,
                 std::numeric_limits<double>::quiet_NaN(), 0, 0, 1, "a.png"),
         std::invalid_argument);
-    CHECK_THROWS_AS(Product(1, "428647", "A", "Name", count, 1, 0, 0, 1.5, "a.png"),
+    CHECK_THROWS_AS(Product(1, "428647", "42", "A", "Name", count, 1, 0, 0, 1.5, "a.png"),
                     std::invalid_argument);
 
     // Boundary values that must be accepted.
-    CHECK(Product(1, "100000", "A", "Name", count, 0, 0, 0, 0, "a.png").id() == 1);
+    CHECK(Product(1, "100000", "10", "A", "Name", count, 0, 0, 0, 0, "a.png").id() == 1);
 
     CHECK_EQ(measurementUnitToString(MeasurementUnit::Weight), std::string("weight"));
     CHECK(measurementUnitFromString("COUNT") == MeasurementUnit::Count);
@@ -252,7 +253,7 @@ TEST_CASE(product_stock_checks_use_the_team_rule)
     CHECK_THROWS_AS(product.addStock(0.0), std::invalid_argument);
 
     // Weight products accept fractional quantities.
-    Product sugar(3, "579158", "SUGAR", "Sugar Loose", MeasurementUnit::Weight,
+    Product sugar(3, "579158", "57", "SUGAR", "Sugar Loose", MeasurementUnit::Weight,
                   160, 8, 0, 35.5, "barcodes/579158.png");
     CHECK(sugar.hasStockFor(0.5));
     CHECK(sugar.hasStockFor(35.5));
@@ -319,6 +320,77 @@ TEST_CASE(catalog_rolls_back_stock_when_saving_fails)
 
     std::remove(catalogPath);
 }
+
+TEST_CASE(catalog_adjusts_stock_and_persists_changes)
+{
+    copyFixtureTo(catalogPath);
+
+    ProductCatalog catalog(
+        std::make_shared<FileProductRepository>(catalogPath));
+    catalog.load();
+
+    // Add and remove stock for the same product.
+    catalog.adjustStock({{"428647", 10.0}, {"428647", -5.0}});
+    CHECK(catalog.findByBarcode("428647")->availableQuantity() == 55.0);
+
+    // Weight products allow fractional stock adjustments.
+    catalog.adjustStock({{"579158", 2.5}});
+    CHECK(catalog.findByBarcode("579158")->availableQuantity() == 38.0);
+
+    // Check that both changes were saved.
+    ProductCatalog reloaded(
+        std::make_shared<FileProductRepository>(catalogPath));
+    reloaded.load();
+
+    CHECK(reloaded.findByBarcode("428647")->availableQuantity() == 55.0);
+    CHECK(reloaded.findByBarcode("579158")->availableQuantity() == 38.0);
+
+    // Invalid adjustments must not partially change the catalog.
+    CHECK_THROWS_AS(
+        catalog.adjustStock({{"428647", -100.0}}),
+        std::out_of_range);
+
+    CHECK_THROWS_AS(
+        catalog.adjustStock({{"428647", 1.5}}),
+        std::invalid_argument);
+
+    CHECK_THROWS_AS(
+        catalog.adjustStock({{"111111", 5.0}}),
+        std::invalid_argument);
+
+    CHECK_THROWS_AS(
+        catalog.adjustStock({{"428647", std::numeric_limits<double>::infinity()}}),
+        std::invalid_argument);
+
+    CHECK(catalog.findByBarcode("428647")->availableQuantity() == 55.0);
+
+    std::remove(catalogPath);
+}
+
+TEST_CASE(catalog_adjust_stock_does_not_change_memory_when_saving_fails)
+{
+    copyFixtureTo(catalogPath);
+    const std::string before = readFile(catalogPath);
+
+    auto repository = std::make_shared<FailingRepository>(catalogPath);
+    ProductCatalog catalog(repository);
+    catalog.load();
+
+    // Fail the second rename during the save operation.
+    repository->failOnRenameCall = 2;
+
+    CHECK_THROWS_AS(
+        catalog.adjustStock({{"428647", 10.0}}),
+        std::runtime_error);
+
+    // Original in-memory stock and file must remain unchanged.
+    CHECK(catalog.findByBarcode("428647")->availableQuantity() == 50.0);
+    CHECK_EQ(readFile(catalogPath), before);
+
+    std::remove(catalogPath);
+}
+
+
 
 TEST_CASE(product_record_round_trips_through_the_codec)
 {
@@ -395,4 +467,207 @@ TEST_CASE(sample_data_matches_the_committed_barcode_images)
         std::ifstream image(dataDir + "/" + product.barcodeImagePath());
         CHECK(image.good());
     }
+}
+
+TEST_CASE(product_category_must_match_the_barcode_prefix)
+{
+    const MeasurementUnit count = MeasurementUnit::Count;
+
+    // Category 42 matches the 42 prefix.
+    CHECK_EQ(Product(1, "428647", "42", "A", "Name", count, 1, 0, 0, 1, "a.png")
+                 .categoryId(),
+             std::string("42"));
+
+    // A mismatch is rejected.
+    CHECK_THROWS_AS(Product(1, "428647", "35", "A", "Name", count, 1, 0, 0, 1, "a.png"),
+                    std::invalid_argument);
+    // Leading-zero / malformed category ids are rejected.
+    CHECK_THROWS_AS(Product(1, "428647", "02", "A", "Name", count, 1, 0, 0, 1, "a.png"),
+                    std::invalid_argument);
+    CHECK_THROWS_AS(Product(1, "428647", "4", "A", "Name", count, 1, 0, 0, 1, "a.png"),
+                    std::invalid_argument);
+    CHECK_THROWS_AS(Product(1, "428647", "4a", "A", "Name", count, 1, 0, 0, 1, "a.png"),
+                    std::invalid_argument);
+}
+
+TEST_CASE(product_record_reads_legacy_rows_and_infers_the_category)
+{
+    // Increment-2 row: no category field.
+    const Product legacy = ProductRecordCodec::parse(
+        "1 428647 MILK1L Milk_1_Litre count 280 14 10 50 barcodes/428647.png #");
+
+    CHECK_EQ(legacy.id(), 1);
+    CHECK_EQ(legacy.barcode(), std::string("428647"));
+    CHECK_EQ(legacy.categoryId(), std::string("42")); // inferred from the barcode
+    CHECK_EQ(legacy.acronym(), std::string("MILK1L"));
+    CHECK_EQ(legacy.name(), std::string("Milk 1 Litre"));
+
+    // A multi-word name still works.
+    const Product legacyLong = ProductRecordCodec::parse(
+        "2 358306 RICE5KG Basmati Rice 5kg count 1450 72.5 50 20 b.png #");
+    CHECK_EQ(legacyLong.categoryId(), std::string("35"));
+    CHECK_EQ(legacyLong.name(), std::string("Basmati Rice 5kg"));
+}
+
+TEST_CASE(product_record_writes_the_category_field)
+{
+    const std::string record = ProductRecordCodec::format(makeCountProduct());
+
+    // id barcode categoryId acronym ...
+    CHECK(record.rfind("1 428647 42 MILK1L ", 0) == 0);
+
+    const Product parsed = ProductRecordCodec::parse(record);
+    CHECK_EQ(parsed.categoryId(), std::string("42"));
+    CHECK_EQ(parsed.acronym(), std::string("MILK1L"));
+}
+
+TEST_CASE(catalog_rejects_duplicate_acronyms)
+{
+    writeFile(catalogPath,
+              "1 428647 42 MILK1L One count 10 0 0 1 a.png#\n"
+              "2 358306 35 milk1l Two count 10 0 0 1 b.png#\n");
+
+    ProductCatalog catalog(std::make_shared<FileProductRepository>(catalogPath));
+    CHECK_THROWS_AS(catalog.load(), std::invalid_argument);
+
+    std::remove(catalogPath);
+}
+
+TEST_CASE(catalog_adds_updates_and_sets_stock)
+{
+    copyFixtureTo(catalogPath);
+
+    ProductCatalog catalog(std::make_shared<FileProductRepository>(catalogPath));
+    catalog.load();
+
+    catalog.addProduct(Product(8, "420001", "42", "BUTTER", "Butter", MeasurementUnit::Count,
+                               400, 20, 0, 10, "barcodes/420001.png"));
+    CHECK(catalog.findById(8) != nullptr);
+    CHECK(catalog.findByBarcode("420001") != nullptr);
+
+    catalog.updateProduct(Product(8, "420001", "42", "BUTTER", "Salted Butter",
+                                  MeasurementUnit::Count, 450, 22.5, 5, 10,
+                                  "barcodes/420001.png"));
+    CHECK_EQ(catalog.findById(8)->name(), std::string("Salted Butter"));
+
+    catalog.setStock("420001", 4);
+    CHECK(catalog.findByBarcode("420001")->availableQuantity() == 4.0);
+
+    // Everything is persisted.
+    ProductCatalog reloaded(std::make_shared<FileProductRepository>(catalogPath));
+    reloaded.load();
+    CHECK_EQ(reloaded.findById(8)->name(), std::string("Salted Butter"));
+    CHECK(reloaded.findByBarcode("420001")->availableQuantity() == 4.0);
+
+    // Duplicate id / barcode / acronym are rejected.
+    CHECK_THROWS_AS(catalog.addProduct(Product(8, "420002", "42", "OTHER", "Other",
+                                               MeasurementUnit::Count, 1, 0, 0, 1, "a.png")),
+                    std::invalid_argument);
+    CHECK_THROWS_AS(catalog.addProduct(Product(9, "420001", "42", "OTHER", "Other",
+                                               MeasurementUnit::Count, 1, 0, 0, 1, "a.png")),
+                    std::invalid_argument);
+    CHECK_THROWS_AS(catalog.addProduct(Product(9, "420002", "42", "butter", "Other",
+                                               MeasurementUnit::Count, 1, 0, 0, 1, "a.png")),
+                    std::invalid_argument);
+
+    // Stock cannot be set below zero or fractionally for a count product.
+    CHECK_THROWS_AS(catalog.setStock("420001", -1), std::invalid_argument);
+    CHECK_THROWS_AS(catalog.setStock("420001", 1.5), std::invalid_argument);
+    CHECK_THROWS_AS(catalog.setStock("111111", 1), std::invalid_argument);
+
+    std::remove(catalogPath);
+}
+
+TEST_CASE(catalog_adjust_stock_applies_mixed_movements)
+{
+    copyFixtureTo(catalogPath);
+    ProductCatalog catalog(std::make_shared<FileProductRepository>(catalogPath));
+    catalog.load();
+
+    const double milkBefore = catalog.findByBarcode("428647")->availableQuantity();
+    const double sugarBefore = catalog.findByBarcode("579158")->availableQuantity();
+
+    // Same barcode twice is summed first: -2 + 1 = -1.
+    catalog.adjustStock({{"428647", -2.0}, {"428647", 1.0}, {"579158", -1.5}});
+
+    CHECK(catalog.findByBarcode("428647")->availableQuantity() == milkBefore - 1.0);
+    CHECK(catalog.findByBarcode("579158")->availableQuantity() == sugarBefore - 1.5);
+
+    // The new stock is persisted.
+    ProductCatalog reloaded(std::make_shared<FileProductRepository>(catalogPath));
+    reloaded.load();
+    CHECK(reloaded.findByBarcode("428647")->availableQuantity() == milkBefore - 1.0);
+    CHECK(reloaded.findByBarcode("579158")->availableQuantity() == sugarBefore - 1.5);
+
+    std::remove(catalogPath);
+}
+
+TEST_CASE(catalog_adjust_stock_is_all_or_nothing)
+{
+    copyFixtureTo(catalogPath);
+    ProductCatalog catalog(std::make_shared<FileProductRepository>(catalogPath));
+    catalog.load();
+
+    const double milkBefore = catalog.findByBarcode("428647")->availableQuantity();
+
+    // Unknown barcode: nothing changes.
+    CHECK_THROWS_AS(catalog.adjustStock({{"428647", 1.0}, {"999999", 1.0}}),
+                    std::invalid_argument);
+    CHECK(catalog.findByBarcode("428647")->availableQuantity() == milkBefore);
+
+    // Below zero: nothing changes.
+    CHECK_THROWS_AS(catalog.adjustStock({{"428647", 1.0}, {"428647", -1e9}}),
+                    std::out_of_range);
+    CHECK(catalog.findByBarcode("428647")->availableQuantity() == milkBefore);
+
+    // A fractional movement of a count product is rejected, not rounded.
+    CHECK_THROWS_AS(catalog.adjustStock({{"428647", 1.5}}), std::invalid_argument);
+    CHECK(catalog.findByBarcode("428647")->availableQuantity() == milkBefore);
+
+    // An empty list is a successful no-op.
+    catalog.adjustStock({});
+    CHECK(catalog.findByBarcode("428647")->availableQuantity() == milkBefore);
+
+    std::remove(catalogPath);
+}
+
+TEST_CASE(barcode_allocator_returns_next_free_suffix)
+{
+    CHECK_EQ(BarcodeAllocator::next("10", {}), std::string("100001"));
+    CHECK_EQ(BarcodeAllocator::next("10", {"100001", "100003"}),
+             std::string("100002"));
+
+    // Other categories, the reserved 0000 suffix and malformed barcodes are
+    // ignored, so the first free suffix is still 0001.
+    CHECK_EQ(BarcodeAllocator::next("10", {"119999", "100000", "10abcd", "10001"}),
+             std::string("100001"));
+
+    // A gap left by a deleted product is reused.
+    CHECK_EQ(BarcodeAllocator::next("42", {"420002", "420004"}),
+             std::string("420001"));
+}
+
+TEST_CASE(barcode_allocator_rejects_invalid_category_ids)
+{
+    CHECK_THROWS_AS(BarcodeAllocator::next("09", {}), std::invalid_argument);
+    CHECK_THROWS_AS(BarcodeAllocator::next("00", {}), std::invalid_argument);
+    CHECK_THROWS_AS(BarcodeAllocator::next("100", {}), std::invalid_argument);
+    CHECK_THROWS_AS(BarcodeAllocator::next("aa", {}), std::invalid_argument);
+    CHECK_THROWS_AS(BarcodeAllocator::next("", {}), std::invalid_argument);
+}
+
+TEST_CASE(barcode_allocator_reports_a_full_category)
+{
+    std::vector<std::string> existing;
+    for (int suffix = 1; suffix <= 9999; ++suffix)
+    {
+        std::string digits = std::to_string(suffix);
+        while (digits.size() < 4)
+        {
+            digits.insert(digits.begin(), '0');
+        }
+        existing.push_back("10" + digits);
+    }
+
+    CHECK_THROWS_AS(BarcodeAllocator::next("10", existing), std::runtime_error);
 }
